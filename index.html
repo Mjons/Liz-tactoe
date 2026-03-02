@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REPTILIAN TIC TAC TOE</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Creepster&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --scale-green: #2aff4e;
+        --scale-dark: #0a3d12;
+        --eye-yellow: #d4ff00;
+        --blood-red: #ff1744;
+        --void-black: #050a05;
+        --skin-green: #1a5c28;
+        --glow-green: rgba(42, 255, 78, 0.3);
+        --matrix-green: #00ff41;
+        --pizza-orange: #ff9800;
+        --pizza-glow: rgba(255, 152, 0, 0.4);
+        --cheese-yellow: #ffc107;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--void-black);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: "Share Tech Mono", monospace;
+        color: var(--scale-green);
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Animated scale pattern background */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background:
+          radial-gradient(
+            ellipse 8px 12px at 12px 12px,
+            rgba(42, 255, 78, 0.04) 50%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse 8px 12px at 4px 24px,
+            rgba(42, 255, 78, 0.03) 50%,
+            transparent 50%
+          );
+        background-size: 16px 36px;
+        animation: scaleShift 20s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      @keyframes scaleShift {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(36px);
+        }
+      }
+
+      /* Scanline overlay */
+      body::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.15) 2px,
+          rgba(0, 0, 0, 0.15) 4px
+        );
+        pointer-events: none;
+        z-index: 100;
+      }
+
+      .container {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+      }
+
+      /* Title */
+      .title {
+        font-family: "Creepster", cursive;
+        font-size: clamp(2rem, 6vw, 3.5rem);
+        color: var(--scale-green);
+        text-shadow:
+          0 0 10px var(--glow-green),
+          0 0 30px var(--glow-green),
+          0 0 60px rgba(42, 255, 78, 0.2);
+        letter-spacing: 4px;
+        text-align: center;
+        animation: flicker 4s infinite;
+      }
+
+      .title .eye-icon {
+        display: inline-block;
+        animation: blink 5s infinite;
+      }
+
+      @keyframes flicker {
+        0%,
+        95%,
+        100% {
+          opacity: 1;
+        }
+        96% {
+          opacity: 0.8;
+        }
+        97% {
+          opacity: 1;
+        }
+        98% {
+          opacity: 0.6;
+        }
+      }
+
+      @keyframes blink {
+        0%,
+        90%,
+        100% {
+          transform: scaleY(1);
+        }
+        93% {
+          transform: scaleY(0.1);
+        }
+        96% {
+          transform: scaleY(1);
+        }
+      }
+
+      .subtitle {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+        color: var(--eye-yellow);
+        opacity: 0.7;
+        text-align: center;
+      }
+
+      /* Status bar */
+      .status {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.9rem;
+        letter-spacing: 2px;
+        min-height: 28px;
+        padding: 8px 20px;
+        border: 1px solid rgba(42, 255, 78, 0.2);
+        background: rgba(42, 255, 78, 0.05);
+        text-align: center;
+        transition: all 0.3s;
+      }
+
+      .status.winner {
+        color: var(--eye-yellow);
+        border-color: var(--eye-yellow);
+        background: rgba(212, 255, 0, 0.08);
+        text-shadow: 0 0 10px rgba(212, 255, 0, 0.5);
+        animation: pulse 0.6s ease infinite alternate;
+      }
+
+      .status.pizza-status {
+        color: var(--pizza-orange);
+        border-color: var(--pizza-orange);
+        background: rgba(255, 152, 0, 0.08);
+        text-shadow: 0 0 10px var(--pizza-glow);
+        animation: pizzaPulse 0.4s ease infinite alternate;
+      }
+
+      .status.pizza-wins {
+        color: var(--pizza-orange);
+        border-color: var(--cheese-yellow);
+        background: rgba(255, 152, 0, 0.15);
+        text-shadow:
+          0 0 15px var(--pizza-orange),
+          0 0 30px var(--pizza-glow);
+        animation: pizzaPulse 0.3s ease infinite alternate;
+      }
+
+      @keyframes pulse {
+        to {
+          text-shadow: 0 0 20px rgba(212, 255, 0, 0.8);
+        }
+      }
+
+      @keyframes pizzaPulse {
+        to {
+          text-shadow:
+            0 0 20px var(--pizza-orange),
+            0 0 35px var(--pizza-glow);
+        }
+      }
+
+      /* Conspiracy Meter */
+      .conspiracy-meter {
+        width: 100%;
+        max-width: 340px;
+        height: 6px;
+        background: rgba(255, 152, 0, 0.1);
+        border: 1px solid rgba(255, 152, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.8s;
+      }
+
+      .conspiracy-meter.visible {
+        opacity: 1;
+      }
+
+      .conspiracy-meter .fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(
+          90deg,
+          var(--pizza-orange),
+          var(--cheese-yellow),
+          var(--pizza-orange)
+        );
+        background-size: 200% 100%;
+        animation: meterShimmer 2s linear infinite;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .conspiracy-meter .meter-label {
+        position: absolute;
+        top: -18px;
+        left: 0;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.5rem;
+        color: var(--pizza-orange);
+        letter-spacing: 2px;
+        opacity: 0.6;
+      }
+
+      @keyframes meterShimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      /* Game Board */
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        width: min(85vw, 360px);
+        height: min(85vw, 360px);
+        background: var(--scale-green);
+        padding: 4px;
+        box-shadow:
+          0 0 30px var(--glow-green),
+          inset 0 0 20px rgba(0, 0, 0, 0.5);
+        position: relative;
+        transition: box-shadow 0.5s;
+      }
+
+      .board.pizza-active {
+        box-shadow:
+          0 0 30px var(--pizza-glow),
+          0 0 60px rgba(255, 152, 0, 0.2),
+          inset 0 0 20px rgba(0, 0, 0, 0.5);
+        background: var(--pizza-orange);
+      }
+
+      /* Corner reptile eye decorations */
+      .board::before,
+      .board::after {
+        content: "👁";
+        position: absolute;
+        font-size: 1.2rem;
+        filter: hue-rotate(60deg) brightness(1.5);
+        z-index: 2;
+        opacity: 0.6;
+      }
+      .board::before {
+        top: -28px;
+        left: -4px;
+      }
+      .board::after {
+        bottom: -28px;
+        right: -4px;
+      }
+
+      .cell {
+        background: var(--void-black);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: clamp(2.5rem, 10vw, 4.5rem);
+        transition:
+          background 0.2s,
+          box-shadow 0.2s;
+        position: relative;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .cell:hover:not(.taken) {
+        background: rgba(42, 255, 78, 0.08);
+        box-shadow: inset 0 0 20px var(--glow-green);
+      }
+
+      .cell.taken {
+        cursor: default;
+      }
+
+      .cell .mark {
+        animation: slither 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        line-height: 1;
+      }
+
+      @keyframes slither {
+        0% {
+          transform: scale(0) rotate(-180deg);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+
+      /* X = Lizard symbol */
+      .cell .mark.x {
+        color: var(--scale-green);
+        text-shadow: 0 0 15px var(--glow-green);
+        font-size: clamp(2.2rem, 9vw, 4rem);
+      }
+
+      /* O = Human symbol */
+      .cell .mark.o {
+        color: var(--blood-red);
+        text-shadow: 0 0 15px rgba(255, 23, 68, 0.4);
+        font-size: clamp(2.2rem, 9vw, 4rem);
+      }
+
+      /* P = Pizza symbol */
+      .cell .mark.p {
+        color: var(--pizza-orange);
+        text-shadow: 0 0 15px var(--pizza-glow);
+        font-size: clamp(2.2rem, 9vw, 4rem);
+        animation: pizzaDrop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes pizzaDrop {
+        0% {
+          transform: translateY(-80px) rotate(-720deg) scale(0);
+          opacity: 0;
+        }
+        60% {
+          transform: translateY(5px) rotate(20deg) scale(1.1);
+          opacity: 1;
+        }
+        80% {
+          transform: translateY(-3px) rotate(-10deg) scale(0.95);
+        }
+        100% {
+          transform: translateY(0) rotate(0deg) scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Winning line glow */
+      .cell.win-cell {
+        animation: winGlow 0.5s ease infinite alternate;
+      }
+
+      .cell.win-cell-pizza {
+        animation: pizzaWinGlow 0.3s ease infinite alternate;
+      }
+
+      @keyframes winGlow {
+        from {
+          box-shadow: inset 0 0 20px rgba(212, 255, 0, 0.2);
+        }
+        to {
+          box-shadow: inset 0 0 40px rgba(212, 255, 0, 0.5);
+        }
+      }
+
+      @keyframes pizzaWinGlow {
+        from {
+          box-shadow: inset 0 0 20px rgba(255, 152, 0, 0.3);
+        }
+        to {
+          box-shadow: inset 0 0 50px rgba(255, 152, 0, 0.7);
+        }
+      }
+
+      /* Screen shake */
+      @keyframes screenShake {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        10% {
+          transform: translate(-4px, 2px);
+        }
+        20% {
+          transform: translate(4px, -2px);
+        }
+        30% {
+          transform: translate(-3px, -3px);
+        }
+        40% {
+          transform: translate(3px, 3px);
+        }
+        50% {
+          transform: translate(-2px, 1px);
+        }
+        60% {
+          transform: translate(2px, -1px);
+        }
+        70% {
+          transform: translate(-1px, 2px);
+        }
+        80% {
+          transform: translate(1px, -2px);
+        }
+        90% {
+          transform: translate(-1px, -1px);
+        }
+      }
+
+      .screen-shake .container {
+        animation: screenShake 0.5s ease;
+      }
+
+      @keyframes bigScreenShake {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        10% {
+          transform: translate(-8px, 4px);
+        }
+        20% {
+          transform: translate(8px, -4px);
+        }
+        30% {
+          transform: translate(-6px, -6px);
+        }
+        40% {
+          transform: translate(6px, 6px);
+        }
+        50% {
+          transform: translate(-4px, 2px);
+        }
+        60% {
+          transform: translate(4px, -2px);
+        }
+        70% {
+          transform: translate(-3px, 4px);
+        }
+        80% {
+          transform: translate(3px, -4px);
+        }
+        90% {
+          transform: translate(-2px, -2px);
+        }
+      }
+
+      .big-screen-shake .container {
+        animation: bigScreenShake 0.7s ease;
+      }
+
+      /* Glitch overlay for pizza events */
+      .glitch-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 99;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.1s;
+      }
+
+      .glitch-overlay.active {
+        opacity: 1;
+        animation: glitchFlash 0.15s steps(2) 3;
+      }
+
+      @keyframes glitchFlash {
+        0% {
+          background: rgba(255, 152, 0, 0.1);
+        }
+        25% {
+          background: rgba(255, 0, 0, 0.05);
+        }
+        50% {
+          background: transparent;
+        }
+        75% {
+          background: rgba(255, 152, 0, 0.08);
+        }
+        100% {
+          background: transparent;
+        }
+      }
+
+      /* Static noise during glitch */
+      .glitch-overlay.active::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 1px,
+          rgba(255, 152, 0, 0.03) 1px,
+          rgba(255, 152, 0, 0.03) 2px
+        );
+        animation: staticScroll 0.1s linear infinite;
+      }
+
+      @keyframes staticScroll {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(4px);
+        }
+      }
+
+      /* Score & Controls */
+      .scoreboard {
+        display: flex;
+        gap: 24px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+      }
+
+      .score-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .score-item .icon {
+        font-size: 1.4rem;
+      }
+      .score-item .label {
+        opacity: 0.6;
+        font-size: 0.65rem;
+      }
+      .score-item .value {
+        font-size: 1.5rem;
+        font-weight: 900;
+      }
+      .score-item.lizard .value {
+        color: var(--scale-green);
+        text-shadow: 0 0 8px var(--glow-green);
+      }
+      .score-item.human .value {
+        color: var(--blood-red);
+        text-shadow: 0 0 8px rgba(255, 23, 68, 0.4);
+      }
+      .score-item.draw .value {
+        color: var(--eye-yellow);
+      }
+      .score-item.pizza .value {
+        color: var(--pizza-orange);
+        text-shadow: 0 0 8px var(--pizza-glow);
+      }
+
+      .score-item.pizza {
+        max-width: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition:
+          max-width 0.8s ease,
+          opacity 0.8s ease,
+          gap 0.8s ease;
+        gap: 0;
+      }
+
+      .score-item.pizza.revealed {
+        max-width: 100px;
+        opacity: 1;
+        gap: 4px;
+      }
+
+      .btn {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.75rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        padding: 10px 28px;
+        border: 1px solid var(--scale-green);
+        background: transparent;
+        color: var(--scale-green);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn:hover {
+        background: var(--scale-green);
+        color: var(--void-black);
+        box-shadow: 0 0 20px var(--glow-green);
+      }
+
+      /* Conspiracy flavor text */
+      .flavor {
+        font-size: 0.6rem;
+        opacity: 0.35;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        text-align: center;
+        max-width: 340px;
+        line-height: 1.8;
+      }
+
+      /* Floating particles */
+      .particle {
+        position: fixed;
+        font-size: 0.8rem;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+        animation: float 8s linear infinite;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.15;
+        }
+        90% {
+          opacity: 0.15;
+        }
+        100% {
+          transform: translateY(-10vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* Pizza cell ambient glow */
+      .cell.pizza-cell {
+        background: rgba(255, 152, 0, 0.04);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glitch-overlay" id="glitch-overlay"></div>
+
+    <div class="container">
+      <div>
+        <div class="title">
+          <span class="eye-icon">🦎</span> REPTILIAN
+          <span class="eye-icon">🦎</span>
+        </div>
+        <div class="subtitle">They control the board</div>
+      </div>
+
+      <div class="status" id="status">LIZARD 🦎 GOES FIRST</div>
+
+      <div class="conspiracy-meter" id="conspiracy-meter">
+        <span class="meter-label">PIZZA THREAT LEVEL</span>
+        <div class="fill" id="meter-fill"></div>
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <div class="scoreboard">
+        <div class="score-item lizard">
+          <span class="icon">🦎</span>
+          <span class="label">LIZARD</span>
+          <span class="value" id="score-x">0</span>
+        </div>
+        <div class="score-item pizza" id="pizza-score">
+          <span class="icon">🍕</span>
+          <span class="label">PIZZA</span>
+          <span class="value" id="score-p">0</span>
+        </div>
+        <div class="score-item draw">
+          <span class="icon">⚖️</span>
+          <span class="label">DRAWS</span>
+          <span class="value" id="score-d">0</span>
+        </div>
+        <div class="score-item human">
+          <span class="icon">👁</span>
+          <span class="label">HUMAN</span>
+          <span class="value" id="score-o">0</span>
+        </div>
+      </div>
+
+      <button class="btn" id="reset-btn" onclick="resetGame()">
+        NEW WORLD ORDER
+      </button>
+
+      <div class="flavor" id="flavor">
+        ▲ THE GRID IS A LIE ▲ TRUST NO SQUARE ▲ THEY WALK AMONG US ▲
+      </div>
+    </div>
+
+    <script>
+      // Game state
+      let board = Array(9).fill(null);
+      let currentPlayer = "X";
+      let gameOver = false;
+      let pizzaPlaying = false;
+      let moveCount = 0;
+      let pizzaMoveCount = 0;
+      let firstPizzaEver = true;
+      let scores = { X: 0, O: 0, P: 0, D: 0 };
+
+      const SYMBOLS = { X: "🦎", O: "👁", P: "🍕" };
+      const NAMES = { X: "LIZARD 🦎", O: "HUMAN 👁", P: "PIZZA 🍕" };
+
+      const WIN_COMBOS = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ];
+
+      const FLAVOR_TEXTS = [
+        "▲ THE GRID IS A LIE ▲ TRUST NO SQUARE ▲ THEY WALK AMONG US ▲",
+        "▲ EVERY MOVE IS MONITORED ▲ THE ILLUMINATI SEES ALL ▲",
+        "▲ SHAPESHIFTERS AMONG US ▲ THE TRUTH IS IN THE PATTERN ▲",
+        "▲ FLUORIDE IN THE PIXELS ▲ WAKE UP ▲ QUESTION EVERYTHING ▲",
+        "▲ THE HOLLOW EARTH GRID ▲ BELOW THE SURFACE ▲ ALWAYS WATCHING ▲",
+        "▲ 3X3 = 9 ▲ 9 FAMILIES ▲ COINCIDENCE? ▲ THINK AGAIN ▲",
+        "▲ THEY CHOSE TIC TAC TOE ▲ IT WAS NEVER A GAME ▲",
+        "▲ COLD BLOODED STRATEGY ▲ WARM BLOODED DEFEAT ▲",
+      ];
+
+      const PIZZA_FLAVOR_TEXTS = [
+        "🍕 THE DELIVERY IS THE MESSAGE 🍕 TRUST NO TOPPING 🍕",
+        "🍕 EXTRA CHEESE ▲ EXTRA SURVEILLANCE 🍕",
+        "🍕 THE TOPPINGS ARE MIND CONTROL AGENTS 🍕",
+        "🍕 DEEP DISH ▲ DEEP STATE ▲ DEEP TROUBLE 🍕",
+        "🍕 THE CRUST HOLDS THE ANCIENT CODES 🍕",
+        "🍕 36 MINUTES OR LESS ▲ OR THE CONSPIRACY SPREADS 🍕",
+        "🍕 PEPPERONI PLACEMENT IS NOT RANDOM 🍕",
+        "🍕 THEY FOLD THE PIZZA ▲ THEY FOLD REALITY 🍕",
+        "🍕 THE BOX IS SQUARE ▲ THE PIE IS ROUND ▲ NOTHING ADDS UP 🍕",
+        "🍕 FREE DELIVERY ▲ FREEDOM IS THE PRICE 🍕",
+      ];
+
+      const PIZZA_INCOMING_MSGS = [
+        "🍕 PIZZA DELIVERY INCOMING 🍕",
+        "🍕 ORDER #▲▲▲ EN ROUTE 🍕",
+        "🍕 THE OVEN NEVER STOPS 🍕",
+        "🍕 ANOTHER SLICE APPROACHES 🍕",
+        "🍕 DEEP DISH PROTOCOL ACTIVE 🍕",
+      ];
+
+      // Build board
+      const boardEl = document.getElementById("board");
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.dataset.index = i;
+        cell.addEventListener("click", () => handleMove(i));
+        boardEl.appendChild(cell);
+      }
+
+      // Floating particles
+      const PARTICLE_SYMBOLS = ["🔺", "👁", "🐍", "🦎", "△", "⬡", "🍕"];
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = PARTICLE_SYMBOLS[i % PARTICLE_SYMBOLS.length];
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.animationDelay = Math.random() * 8 + "s";
+        p.style.animationDuration = 6 + Math.random() * 6 + "s";
+        document.body.appendChild(p);
+      }
+
+      function handleMove(i) {
+        if (board[i] || gameOver || pizzaPlaying) return;
+
+        // Place the current player's mark
+        board[i] = currentPlayer;
+        moveCount++;
+        const cell = boardEl.children[i];
+        cell.classList.add("taken");
+
+        const mark = document.createElement("span");
+        mark.className = "mark " + currentPlayer.toLowerCase();
+        mark.textContent = SYMBOLS[currentPlayer];
+        cell.appendChild(mark);
+
+        // Check for win
+        const winCombo = checkWin(currentPlayer);
+        if (winCombo) {
+          gameOver = true;
+          scores[currentPlayer]++;
+          updateScores();
+          highlightWin(winCombo);
+          setStatus(NAMES[currentPlayer] + " DOMINATES", "winner");
+          rotateFlavor();
+          return;
+        }
+
+        // Check for draw
+        if (board.every((c) => c !== null)) {
+          gameOver = true;
+          scores.D++;
+          updateScores();
+          setStatus("STALEMATE — THE CONSPIRACY DEEPENS", "winner");
+          rotateFlavor();
+          return;
+        }
+
+        // Determine next turn
+        if (currentPlayer === "X") {
+          currentPlayer = "O";
+          setStatus(NAMES["O"] + "'S TURN");
+        } else {
+          // O just played — pizza's turn
+          currentPlayer = "X"; // Pre-set for after pizza
+          schedulePizzaMove();
+        }
+      }
+
+      function schedulePizzaMove() {
+        pizzaPlaying = true;
+
+        if (firstPizzaEver) {
+          firstPizzaEver = false;
+
+          // THE BIG REVEAL — first time pizza enters the game
+          setTimeout(() => {
+            triggerGlitch();
+            shakeScreen(true);
+            setStatus("⚠️ SIGNAL INTERCEPTED ⚠️", "pizza-status");
+            document.getElementById("flavor").textContent =
+              "▲ WHAT IS HAPPENING ▲ THIS WAS NOT IN THE PROTOCOL ▲";
+          }, 500);
+
+          setTimeout(() => {
+            triggerGlitch();
+            setStatus(
+              "🍕 AN UNKNOWN PLAYER HAS ENTERED THE GAME 🍕",
+              "pizza-status",
+            );
+          }, 1800);
+
+          setTimeout(() => {
+            // Reveal pizza score and conspiracy meter
+            document.getElementById("pizza-score").classList.add("revealed");
+            document
+              .getElementById("conspiracy-meter")
+              .classList.add("visible");
+            triggerGlitch();
+          }, 2800);
+
+          setTimeout(() => {
+            executePizzaMove();
+            pizzaPlaying = false;
+            if (!gameOver) {
+              setStatus(NAMES["X"] + "'S TURN");
+            }
+          }, 3800);
+        } else {
+          // Regular pizza move (faster)
+          setTimeout(() => {
+            const msg =
+              PIZZA_INCOMING_MSGS[
+                Math.floor(Math.random() * PIZZA_INCOMING_MSGS.length)
+              ];
+            setStatus(msg, "pizza-status");
+            shakeScreen(false);
+            triggerGlitch();
+            boardEl.classList.add("pizza-active");
+          }, 300);
+
+          setTimeout(() => {
+            boardEl.classList.remove("pizza-active");
+            executePizzaMove();
+            pizzaPlaying = false;
+            if (!gameOver) {
+              setStatus(NAMES["X"] + "'S TURN");
+              rotateFlavor();
+            }
+          }, 1200);
+        }
+      }
+
+      function executePizzaMove() {
+        const empty = board
+          .map((v, i) => (v === null ? i : -1))
+          .filter((i) => i >= 0);
+        if (empty.length === 0) return;
+
+        const move = getPizzaMove(empty);
+        board[move] = "P";
+        moveCount++;
+        pizzaMoveCount++;
+
+        const cell = boardEl.children[move];
+        cell.classList.add("taken", "pizza-cell");
+
+        const mark = document.createElement("span");
+        mark.className = "mark p";
+        mark.textContent = SYMBOLS["P"];
+        cell.appendChild(mark);
+
+        // Update conspiracy meter
+        updateConspiracyMeter();
+
+        // Check if pizza won
+        const winCombo = checkWin("P");
+        if (winCombo) {
+          gameOver = true;
+          scores.P++;
+          updateScores();
+          highlightWin(winCombo, true);
+          shakeScreen(true);
+
+          const pizzaWinMsgs = [
+            "🍕 THE PIZZA WINS — YOU WERE BOTH PAWNS 🍕",
+            "🍕 THE CONSPIRACY PREVAILS — NEITHER SIDE STOOD A CHANCE 🍕",
+            "🍕 DELIVERED IN 3 MOVES OR LESS 🍕",
+            "🍕 THE DEEP DISH STATE CLAIMS VICTORY 🍕",
+          ];
+          setStatus(
+            pizzaWinMsgs[Math.floor(Math.random() * pizzaWinMsgs.length)],
+            "pizza-wins",
+          );
+
+          document.getElementById("flavor").textContent =
+            PIZZA_FLAVOR_TEXTS[
+              Math.floor(Math.random() * PIZZA_FLAVOR_TEXTS.length)
+            ];
+          return;
+        }
+
+        // Check for draw
+        if (board.every((c) => c !== null)) {
+          gameOver = true;
+          scores.D++;
+          updateScores();
+          setStatus(
+            "TOTAL STALEMATE — ALL THREE FACTIONS NEUTRALIZED",
+            "winner",
+          );
+          rotateFlavor();
+          return;
+        }
+      }
+
+      function getPizzaMove(empty) {
+        // 1. Can pizza win? Take it.
+        for (const i of empty) {
+          board[i] = "P";
+          if (checkWin("P")) {
+            board[i] = null;
+            return i;
+          }
+          board[i] = null;
+        }
+
+        // 2. Block a player who's about to win (60% chance per player, biased toward blocking lizard)
+        const blockOrder = Math.random() < 0.5 ? ["X", "O"] : ["O", "X"];
+        for (const player of blockOrder) {
+          if (Math.random() < 0.6) {
+            for (const i of empty) {
+              board[i] = player;
+              if (checkWin(player)) {
+                board[i] = null;
+                return i;
+              }
+              board[i] = null;
+            }
+          }
+        }
+
+        // 3. Prefer center
+        if (empty.includes(4)) return 4;
+
+        // 4. Prefer corners
+        const corners = [0, 2, 6, 8].filter((c) => empty.includes(c));
+        if (corners.length > 0)
+          return corners[Math.floor(Math.random() * corners.length)];
+
+        // 5. Random available cell
+        return empty[Math.floor(Math.random() * empty.length)];
+      }
+
+      function checkWin(player) {
+        for (const combo of WIN_COMBOS) {
+          if (combo.every((i) => board[i] === player)) return combo;
+        }
+        return null;
+      }
+
+      function highlightWin(combo, isPizza) {
+        combo.forEach((i) => {
+          boardEl.children[i].classList.add(
+            isPizza ? "win-cell-pizza" : "win-cell",
+          );
+        });
+      }
+
+      function setStatus(text, statusClass) {
+        const el = document.getElementById("status");
+        el.textContent = text;
+        el.className = "status" + (statusClass ? " " + statusClass : "");
+      }
+
+      function updateScores() {
+        document.getElementById("score-x").textContent = scores.X;
+        document.getElementById("score-o").textContent = scores.O;
+        document.getElementById("score-p").textContent = scores.P;
+        document.getElementById("score-d").textContent = scores.D;
+      }
+
+      function updateConspiracyMeter() {
+        const pct = Math.min(100, (pizzaMoveCount / 3) * 100);
+        document.getElementById("meter-fill").style.width = pct + "%";
+      }
+
+      function rotateFlavor() {
+        const allFlavors =
+          pizzaMoveCount > 0
+            ? [...FLAVOR_TEXTS, ...PIZZA_FLAVOR_TEXTS]
+            : FLAVOR_TEXTS;
+        document.getElementById("flavor").textContent =
+          allFlavors[Math.floor(Math.random() * allFlavors.length)];
+      }
+
+      function shakeScreen(big) {
+        const cls = big ? "big-screen-shake" : "screen-shake";
+        document.body.classList.add(cls);
+        setTimeout(() => document.body.classList.remove(cls), big ? 700 : 500);
+      }
+
+      function triggerGlitch() {
+        const overlay = document.getElementById("glitch-overlay");
+        overlay.classList.add("active");
+        setTimeout(() => overlay.classList.remove("active"), 450);
+      }
+
+      function resetGame() {
+        board = Array(9).fill(null);
+        currentPlayer = "X";
+        gameOver = false;
+        pizzaPlaying = false;
+        moveCount = 0;
+        pizzaMoveCount = 0;
+
+        Array.from(boardEl.children).forEach((cell) => {
+          cell.className = "cell";
+          cell.innerHTML = "";
+        });
+
+        boardEl.classList.remove("pizza-active");
+        document.getElementById("meter-fill").style.width = "0%";
+
+        setStatus("LIZARD 🦎 GOES FIRST");
+        rotateFlavor();
+      }
+    </script>
+  </body>
+</html>
